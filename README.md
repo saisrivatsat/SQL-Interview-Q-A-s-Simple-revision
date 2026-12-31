@@ -126,7 +126,7 @@ VALUES (value1, value2, ...);
 
 ### NULL Values
 **Q:** What are NULL values?  
-**A:** NULL values represent missing or unknown data.
+**A:** NULL represents a missing or unknown value. It is different from zero and an empty string. Use `IS NULL` or `IS NOT NULL` to filter missing values; `= NULL` does not match rows.
 
 ### UPDATE
 **Q:** How do you update existing data in a table?  
@@ -174,11 +174,12 @@ SELECT MAX(column_name) FROM table_name;
 
 ### COUNT, AVG, SUM
 **Q:** What do the COUNT, AVG, and SUM functions do?  
-**A:** COUNT returns the number of rows, AVG returns the average value, and SUM returns the total sum of a numeric column.
+**A:** `COUNT(*)` counts all rows, while `COUNT(column)` counts only non-NULL values in that column. `AVG(column)` and `SUM(column)` ignore NULL inputs and return NULL when there are no non-NULL values.
 
 **Syntax:**
 ```sql
-SELECT COUNT(column_name) FROM table_name;
+SELECT COUNT(*) AS total_rows, COUNT(column_name) AS populated_rows
+FROM table_name;
 SELECT AVG(column_name) FROM table_name;
 SELECT SUM(column_name) FROM table_name;
 ```
@@ -393,13 +394,34 @@ FROM table_name;
 
 ### Null Functions
 **Q:** What are Null Functions in SQL?  
-**A:** Functions like ISNULL(), COALESCE() are used to handle NULL values in SQL.
+**A:** In MySQL, `IFNULL(value, fallback)` substitutes the fallback for NULL. `COALESCE(a, b, ...)` returns the first non-NULL argument. `ISNULL(value)` accepts one argument and reports whether it is NULL; it is not the two-argument SQL Server replacement function.
 
-**Syntax:**
+**Example:**
 ```sql
-SELECT column_name, ISNULL(column_name, value)
-FROM table_name;
+SELECT IFNULL(NULL, 0) AS replaced_value,
+       COALESCE(NULL, 10, 20) AS first_value,
+       ISNULL(NULL) AS is_missing;
 ```
+Expected values: `0`, `10`, and `1`.
+
+**Practice question:** Given three rows with values 10, NULL and 20, what do the following counts return?
+
+```sql
+WITH sample AS (
+    SELECT 10 AS amount
+    UNION ALL SELECT NULL
+    UNION ALL SELECT 20
+)
+SELECT COUNT(*) AS all_rows,
+       COUNT(amount) AS populated_rows,
+       COUNT(*) - COUNT(amount) AS missing_rows,
+       SUM(amount) AS total_amount,
+       AVG(amount) AS average_amount
+FROM sample;
+```
+Expected result: `3, 2, 1, 30, 15`. Treating missing amounts as zero changes the average, so do it only when justified by the business definition.
+
+References: [MySQL aggregate functions](https://dev.mysql.com/doc/refman/8.4/en/aggregate-functions.html), [comparison operators](https://dev.mysql.com/doc/refman/8.4/en/comparison-operators.html), and [NULL handling](https://dev.mysql.com/doc/refman/8.4/en/problems-with-null.html).
 
 ### Comments
 **Q:** How do you add comments in SQL?  
